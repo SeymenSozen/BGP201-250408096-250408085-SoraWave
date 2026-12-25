@@ -11,7 +11,7 @@ export interface UserProfile {
   role: Role;
 }
 
-const USERNAME_REGEX = /^[a-z0-9._]{3,20}$/;
+const USERNAME_REGEX = /^[a-z0-9]{3,20}$/;
 
 export function normalizeUsername(raw: string): string {
   return raw.trim().toLowerCase().replace(/^@+/, '');
@@ -23,7 +23,7 @@ export function validateUsername(raw: string): string | null {
     return 'Kullanıcı adı 3 ile 20 karakter arasında olmalı.';
   }
   if (!USERNAME_REGEX.test(username)) {
-    return 'Kullanıcı adı sadece küçük harf, rakam, nokta ve alt çizgi içerebilir.';
+    return 'Kullanıcı adı sadece İngilizce harf (a-z) ve rakam (0-9) içerebilir; özel karakter ve Türkçe harf kullanılamaz.';
   }
   return null;
 }
@@ -136,7 +136,7 @@ export async function getProfile(uid: string): Promise<UserProfile | null> {
 export function getErrorMessage(code?: string): string {
   switch (code) {
     case 'auth/invalid-username':
-      return 'Geçersiz kullanıcı adı.';
+      return 'Kullanıcı adı sadece İngilizce harf (a-z) ve rakam (0-9) içerebilir.';
     case 'auth/username-taken':
       return 'Bu kullanıcı adı zaten alınmış. Başka bir tane dene.';
     case 'auth/invalid-email':
