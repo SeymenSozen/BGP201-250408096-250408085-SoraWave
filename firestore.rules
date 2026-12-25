@@ -1,0 +1,232 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function changedOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+    function band(bandId) {
+      return get(/databases/$(database)/documents/bands/$(bandId)).data;
+    }
+    function isBandMember(bandId) {
+      return signedIn() && request.auth.uid in band(bandId).memberIds;
+    }
+    // Eski hesaplarda username alanı olmayabilir.
+    function myUsername() {
+      let me = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      return me.get('username', me.displayName);
+    }
+    function isMusician() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'musician';
+    }
+    // Sayaç yalnızca aynı işlemde kullanıcının kendi kaydı eklenip/silinirse ±1 değişir.
+    function counterFollows(field, markPath) {
+      return changedOnly([field])
+        && exists(markPath) != existsAfter(markPath)
+        && request.resource.data[field] ==
+           resource.data.get(field, 0) + (existsAfter(markPath) ? 1 : -1);
+    }
+    function validImage(image) {
+      return image == null || (image is string && image.size() <= 700000
+        && image.matches('data:image/.*'));
+    }
+
+    // Kullanıcı adıyla giriş, oturum açılmadan önce bu belgeyi okur.
+    match /usernames/{username} {
+      allow get: if true;
+      allow create: if isMe(request.resource.data.uid);
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn();
+      allow create: if isMe(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.role in ['musician', 'listener'];
+      allow update: if isMe(uid) && !request.resource.data.diff(resource.data)
+        .affectedKeys().hasAny(['uid', 'role', 'username', 'email']);
+    }
+
+    match /musicians/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid) && isMusician()
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(
+          ['uid', 'username', 'instrument', 'city', 'bio', 'lookingForBand'])
+        && request.resource.data.bio.size() <= 220;
+      allow delete: if isMe(uid);
+    }
+
+    match /bands/{bandId} {
+      function oldIds() { return resource.data.memberIds; }
+      function newIds() { return request.resource.data.memberIds; }
+      // Fotoğraf listelerle birlikte indiği için küçük tutulur.
+      function validPhoto() {
+        let photo = request.resource.data.get('photo', null);
+        return photo == null || (photo is string && photo.size() <= 80000
+          && photo.matches('data:image/.*'));
+      }
+      // İstek, üyelikle aynı işlemde beklemeden onaylandıya geçmelidir.
+      function accepted(uid, type) {
+        let path = /databases/$(database)/documents/bandRequests/$(bandId + '_' + uid + '_' + type);
+        return get(path).data.status == 'pending'
+          && getAfter(path).data.status == 'accepted';
+      }
+      // Listeye tek kişi eklenir, diğer üyelerin kaydı değişmez.
+      function addsOnly(uid, type) {
+        let count = resource.data.members.size();
+        let members = request.resource.data.members;
+        return newIds() == oldIds().concat([uid])
+          && members.size() == count + 1
+          && members[0:count] == resource.data.members
+          && members[count].uid == uid
+          && members[count].role == 'member'
+          && accepted(uid, type);
+      }
+
+      allow read: if signedIn();
+      allow create: if isMe(request.resource.data.ownerId) && isMusician()
+        && request.resource.data.memberIds == [request.auth.uid]
+        && !('followerCount' in request.resource.data)
+        && validPhoto();
+      allow update: if signedIn() && (
+        // Kurucu grubu yönetir; yeni üyeyi ancak onayladığı istekle ekler.
+        (isMe(resource.data.ownerId)
+          && !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['ownerId', 'followerCount'])
+          && resource.data.ownerId in newIds()
+          && validPhoto()
+          && (oldIds().hasAll(newIds())
+            || addsOnly(newIds()[oldIds().size()], 'join_request')))
+        // Müzisyen kendini yalnızca kabul ettiği davetle ekler.
+        || (changedOnly(['memberIds', 'members']) && isMusician()
+          && !(request.auth.uid in oldIds())
+          && addsOnly(request.auth.uid, 'invite'))
+        // Üye yalnızca kendini çıkarır.
+        || (changedOnly(['memberIds', 'members'])
+          && request.auth.uid != resource.data.ownerId
+          && request.auth.uid in oldIds()
+          && newIds() == oldIds().removeAll([request.auth.uid]))
+        || counterFollows('followerCount',
+          /databases/$(database)/documents/follows/$(request.auth.uid + '_' + bandId))
+      );
+    }
+
+    match /bandRequests/{requestId} {
+      allow read: if signedIn();
+      allow create: if isMe(request.resource.data.fromUid)
+        && request.resource.data.fromUsername == myUsername()
+        && request.resource.data.status == 'pending'
+        && (request.resource.data.type == 'join_request'
+          ? isMusician()
+            && request.resource.data.toUid == band(request.resource.data.bandId).ownerId
+            && requestId == request.resource.data.bandId + '_' + request.auth.uid + '_join_request'
+          : request.resource.data.type == 'invite'
+            && isMe(band(request.resource.data.bandId).ownerId)
+            && requestId == request.resource.data.bandId + '_' + request.resource.data.toUid + '_invite');
+      allow update: if isMe(resource.data.toUid) && changedOnly(['status'])
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['accepted', 'rejected'];
+      allow delete: if isMe(resource.data.fromUid);
+    }
+
+    match /follows/{followId} {
+      allow get: if signedIn();
+      allow list: if isMe(resource.data.uid);
+      allow create: if isMe(request.resource.data.uid)
+        && followId == request.auth.uid + '_' + request.resource.data.bandId;
+      allow delete: if isMe(resource.data.uid);
+    }
+
+    match /events/{eventId} {
+      allow read: if signedIn();
+      allow create: if isBandMember(request.resource.data.bandId)
+        && isMe(request.resource.data.createdBy)
+        && request.resource.data.goingCount == 0
+        && request.resource.data.startsAt is number
+        && request.resource.data.venue.size() > 0
+        && request.resource.data.description.size() <= 1000
+        && request.resource.data.ticketUrl.matches('^(https?://.*)?$')
+        && validImage(request.resource.data.image);
+      allow update: if signedIn() && (
+        (isBandMember(resource.data.bandId) && changedOnly(['cancelled'])
+          && request.resource.data.cancelled is bool)
+        || counterFollows('goingCount',
+          /databases/$(database)/documents/eventAttendees/$(eventId + '_' + request.auth.uid))
+      );
+    }
+
+    // Katılımcı listesi konser sayfasında herkese görünür.
+    match /eventAttendees/{attendeeId} {
+      allow read: if signedIn();
+      allow create: if isMe(request.resource.data.uid)
+        && attendeeId == request.resource.data.eventId + '_' + request.auth.uid
+        && request.resource.data.username == myUsername();
+      allow delete: if isMe(resource.data.uid);
+    }
+
+    match /posts/{postId} {
+      allow read: if signedIn();
+      allow create: if isBandMember(request.resource.data.bandId)
+        && isMe(request.resource.data.authorUid)
+        && request.resource.data.likeCount == 0
+        && request.resource.data.commentCount == 0
+        && request.resource.data.text.size() <= 1000
+        && validImage(request.resource.data.image);
+      allow update: if signedIn() && (
+        counterFollows('likeCount',
+          /databases/$(database)/documents/postLikes/$(postId + '_' + request.auth.uid))
+        || (changedOnly(['commentCount'])
+          && request.resource.data.commentCount - resource.data.commentCount in [1, -1])
+      );
+      allow delete: if isMe(resource.data.authorUid)
+        || isMe(band(resource.data.bandId).ownerId);
+
+      match /comments/{commentId} {
+        allow read: if signedIn();
+        allow create: if isMe(request.resource.data.uid)
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500;
+        allow delete: if isMe(resource.data.uid);
+      }
+    }
+
+    // Grup başına en fazla 3 müzik örneği: bandId_1, bandId_2, bandId_3.
+    function validSampleId(sampleId) {
+      let bandId = request.resource.data.bandId;
+      return sampleId in [bandId + '_1', bandId + '_2', bandId + '_3'];
+    }
+
+    match /samples/{sampleId} {
+      allow read: if signedIn();
+      allow create: if validSampleId(sampleId)
+        && isBandMember(request.resource.data.bandId)
+        && isMe(request.resource.data.createdBy)
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 60;
+      allow delete: if isBandMember(resource.data.bandId);
+    }
+
+    match /sampleAudio/{sampleId} {
+      allow get: if signedIn();
+      allow create: if validSampleId(sampleId)
+        && isBandMember(request.resource.data.bandId)
+        && request.resource.data.audio is string
+        && request.resource.data.audio.size() <= 900000;
+      allow delete: if isBandMember(resource.data.bandId);
+    }
+
+    match /postLikes/{likeId} {
+      allow get: if signedIn();
+      allow list: if isMe(resource.data.uid);
+      allow create: if isMe(request.resource.data.uid)
+        && likeId == request.resource.data.postId + '_' + request.auth.uid;
+      allow delete: if isMe(resource.data.uid);
+    }
+  }
+}
