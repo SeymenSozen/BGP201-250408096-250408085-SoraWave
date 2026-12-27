@@ -1,0 +1,265 @@
+import { StyleSheet } from 'react-native';
+
+export const socialStyles = StyleSheet.create({
+  // Sekme çubuğu
+  tabBar: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    borderTopColor: '#1A1A1A',
+    backgroundColor: '#000000',
+  },
+  tab: {
+    flex: 1,
+    minHeight: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabMark: {
+    position: 'absolute',
+    top: -1,
+    height: 2,
+    width: 28,
+    backgroundColor: '#FFFFFF',
+  },
+  tabText: { color: '#888888', fontSize: 13, fontWeight: '600' },
+  tabTextActive: { color: '#FFFFFF' },
+
+  // Süzgeçler
+  chipRow: { gap: 8, paddingHorizontal: 20, paddingVertical: 10 },
+  chipRowWrap: { flexGrow: 0, flexShrink: 0 },
+  searchWrap: { paddingHorizontal: 20, paddingTop: 14 },
+
+  // Konser kartı
+  eventCard: {
+    backgroundColor: '#121212',
+    borderWidth: 1,
+    borderColor: '#262626',
+    borderRadius: 16,
+    marginBottom: 12,
+    overflow: 'hidden',
+  },
+  eventRow: { flexDirection: 'row', padding: 16, gap: 16 },
+  dateBlock: { width: 50, alignItems: 'center' },
+  dateDay: {
+    color: '#FFFFFF',
+    fontSize: 32,
+    lineHeight: 36,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+  dateMonth: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
+  dateTime: { color: '#888888', fontSize: 12, marginTop: 4 },
+  eventBand: { color: '#AAAAAA', fontSize: 13, marginTop: 2 },
+  eventPlace: { color: '#DDDDDD', fontSize: 14, marginTop: 8 },
+  eventMeta: { color: '#888888', fontSize: 13, marginTop: 4 },
+  goingText: { color: '#6EE798', fontSize: 13, fontWeight: '600' },
+  cancelledText: { color: '#F87171', fontSize: 13, fontWeight: '700' },
+
+  // Gönderi
+  post: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#1A1A1A',
+    paddingVertical: 16,
+  },
+  postHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    gap: 12,
+  },
+  postText: {
+    color: '#EEEEEE',
+    fontSize: 15,
+    lineHeight: 22,
+    marginTop: 12,
+    paddingHorizontal: 20,
+  },
+  postImage: { marginTop: 12 },
+  image: { width: '100%', backgroundColor: '#121212' },
+  postEvent: {
+    marginTop: 12,
+    marginHorizontal: 20,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: '#121212',
+    borderWidth: 1,
+    borderColor: '#262626',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  postEventText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600', flex: 1 },
+  postActions: { flexDirection: 'row', paddingHorizontal: 12, marginTop: 6 },
+  action: { minHeight: 44, paddingHorizontal: 8, justifyContent: 'center' },
+  actionText: { color: '#AAAAAA', fontSize: 14, fontWeight: '600' },
+  actionActive: { color: '#FFFFFF' },
+  dangerText: { color: '#F87171', fontSize: 14, fontWeight: '600' },
+  spacer: { flex: 1 },
+
+  // Ayrıntı ekranları
+  bigTitle: {
+    color: '#FFFFFF',
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: '800',
+    marginTop: 8,
+  },
+  linkText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
+    marginTop: 6,
+  },
+  factRow: {
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#1A1A1A',
+  },
+  factLabel: { color: '#888888', fontSize: 13 },
+  factValue: { color: '#FFFFFF', fontSize: 16, fontWeight: '600', marginTop: 3 },
+  body: { color: '#CCCCCC', fontSize: 15, lineHeight: 22, marginTop: 16 },
+  hint: { color: '#888888', fontSize: 12, lineHeight: 17, marginTop: 8 },
+  goingButton: {
+    backgroundColor: '#122B1B',
+    borderWidth: 1,
+    borderColor: '#1E5230',
+  },
+  goingButtonText: { color: '#6EE798' },
+  secondaryBtn: { paddingVertical: 14, marginTop: 10 },
+  roundedImage: { borderRadius: 16, overflow: 'hidden', marginTop: 4 },
+  names: { color: '#CCCCCC', fontSize: 14, lineHeight: 22 },
+
+  // Yorumlar
+  comment: { paddingHorizontal: 20, paddingVertical: 10 },
+  commentHead: { flexDirection: 'row', justifyContent: 'space-between' },
+  commentBar: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#1A1A1A',
+  },
+  commentInput: { flex: 1, maxHeight: 110, paddingVertical: 10 },
+  commentSend: { minHeight: 44 },
+
+  // Takvim
+  calendar: {
+    backgroundColor: '#121212',
+    borderWidth: 1,
+    borderColor: '#262626',
+    borderRadius: 12,
+    padding: 10,
+  },
+  calendarHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  calendarNav: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  calendarNavText: { color: '#FFFFFF', fontSize: 24 },
+  calendarTitle: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
+  calendarGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  calendarCell: {
+    width: '14.28%',
+    height: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+  },
+  calendarCellActive: { backgroundColor: '#FFFFFF' },
+  calendarWeekday: { color: '#888888', fontSize: 12 },
+  calendarDay: { color: '#FFFFFF', fontSize: 15 },
+  calendarDayActive: { color: '#000000', fontWeight: '700' },
+  disabled: { opacity: 0.3 },
+
+  // Müzik örneği
+  playButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playButtonActive: { backgroundColor: '#6EE798' },
+  playIcon: {
+    marginLeft: 3,
+    borderLeftWidth: 14,
+    borderLeftColor: '#000000',
+    borderTopWidth: 9,
+    borderTopColor: 'transparent',
+    borderBottomWidth: 9,
+    borderBottomColor: 'transparent',
+  },
+  stopIcon: { width: 14, height: 14, backgroundColor: '#000000' },
+
+  songTrack: {
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#303030',
+    marginTop: 8,
+    overflow: 'hidden',
+  },
+  songProgress: { height: 4, backgroundColor: '#6EE798' },
+
+  // Grup profili
+  profileHead: { flexDirection: 'row', alignItems: 'center', gap: 18 },
+  photoAdd: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: '#000000',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoAddText: {
+    color: '#000000',
+    fontSize: 17,
+    lineHeight: 20,
+    fontWeight: '700',
+  },
+
+  // Yakındaki konserler
+  nearbyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 8,
+    marginBottom: 8,
+  },
+
+  // Ana iskelet
+  root: { flex: 1, backgroundColor: '#000000' },
+  layer: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: '#000000',
+  },
+  hidden: { display: 'none' },
+  listPad: { paddingHorizontal: 20, paddingBottom: 28 },
+  statePad: { padding: 20 },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 16,
+    marginTop: 18,
+  },
+});

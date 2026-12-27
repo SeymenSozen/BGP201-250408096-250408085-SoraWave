@@ -28,6 +28,31 @@ export const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 15,
   },
+  passwordBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#121212',
+    borderWidth: 1,
+    borderColor: '#262626',
+    borderRadius: 12,
+    paddingLeft: 16,
+    paddingRight: 12,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingVertical: 14,
+    color: '#FFFFFF',
+    fontSize: 15,
+  },
+  togglePasswordBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+  },
+  togglePasswordText: {
+    color: '#999999',
+    fontSize: 13,
+    fontWeight: '600',
+  },
   hintText: {
     color: '#666666',
     fontSize: 12,

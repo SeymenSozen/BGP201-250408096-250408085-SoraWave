@@ -46,6 +46,7 @@ export default function RegisterScreen({
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<Role | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -64,7 +65,7 @@ export default function RegisterScreen({
       return;
     }
 
-    if (!cleanEmail.includes('@') || !cleanEmail.includes('.')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       Alert.alert('Hata', 'Geçerli bir e-posta adresi gir.');
       return;
     }
@@ -111,7 +112,7 @@ export default function RegisterScreen({
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={styles.container}>
       <View style={styles.inner}>
         <Text style={styles.logo}>SoraWave</Text>
@@ -133,7 +134,7 @@ export default function RegisterScreen({
               onChangeText={setUsername}
             />
             <Text style={styles.hintText}>
-              3-20 karakter, küçük harf, rakam, nokta veya alt çizgi
+              3-20 karakter, sadece harf (a-z) ve rakam (0-9); özel karakter yok
             </Text>
 
             <TextInput
@@ -147,14 +148,25 @@ export default function RegisterScreen({
               onChangeText={setEmail}
             />
 
-            <TextInput
-              style={styles.input}
-              placeholder="Şifre (en az 6 karakter)"
-              placeholderTextColor="#666666"
-              secureTextEntry
-              value={password}
-              onChangeText={setPassword}
-            />
+            <View style={styles.passwordBox}>
+              <TextInput
+                style={styles.passwordInput}
+                placeholder="Şifre (en az 6 karakter, özel/Türkçe karakter olabilir)"
+                placeholderTextColor="#666666"
+                autoCapitalize="none"
+                autoCorrect={false}
+                secureTextEntry={!showPassword}
+                value={password}
+                onChangeText={setPassword}
+              />
+              <TouchableOpacity
+                style={styles.togglePasswordBtn}
+                onPress={() => setShowPassword(v => !v)}>
+                <Text style={styles.togglePasswordText}>
+                  {showPassword ? 'Gizle' : 'Göster'}
+                </Text>
+              </TouchableOpacity>
+            </View>
 
             <TouchableOpacity
               style={styles.primaryButton}
