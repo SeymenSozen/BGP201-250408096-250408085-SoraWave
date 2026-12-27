@@ -1,97 +1,110 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# SoraWave
 
-# Getting Started
+Yerel grupların konserlerini duyurduğu, dinleyicilerin bu konserleri keşfettiği mobil uygulama.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+**Ders:** BGP 201 Mobil Programlama, Dönem Sonu Projesi (Şube 1)
 
-## Step 1: Start Metro
+| Öğrenci | Numara |
+|---|---|
+| Seymen Sözen | 250408096 |
+| Ataberk Yılmazer | 250408085 |
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Amaç
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+Küçük grupların konser duyuruları sosyal medyada kolayca kayboluyor. SoraWave; konser duyurusu, grup tanıtımı ve müzisyen arama işlerini tek uygulamada toplar.
 
-```sh
-# Using npm
-npm start
+## Özellikler
 
-# OR using Yarn
-yarn start
+**Dinleyici**
+- Konserleri şehre, tarihe ve takip edilen gruplara göre süzme, yaklaşık uzaklığı görme
+- Konsere katılma ve katılanları görme
+- Grupları takip etme, gönderileri beğenme ve yorum yazma
+- Grupların 30 saniyelik şarkı örneklerini dinleme
+
+**Müzisyen (ek olarak)**
+- Grup kurma, grup fotoğrafı ve en fazla 3 şarkı ekleme
+- Konser açma, iptal etme ve gönderi paylaşma
+- Gruba davet gönderme, katılma isteklerini onaylama veya reddetme
+- Müzisyen kartı oluşturma ve grup aradığını belirtme
+
+## Ekran görüntüleri
+
+| Akış | Konserler | Konser | Grup profili |
+|---|---|---|---|
+| ![Akış](docs/ekran/akis.png) | ![Konserler](docs/ekran/konserler.png) | ![Konser](docs/ekran/konser.png) | ![Grup profili](docs/ekran/grup.png) |
+
+| Keşfet | Gruplarım | Grup yönetimi | Giriş |
+|---|---|---|---|
+| ![Keşfet](docs/ekran/kesfet.png) | ![Gruplarım](docs/ekran/gruplarim.png) | ![Grup yönetimi](docs/ekran/yonet.png) | ![Giriş](docs/ekran/giris.png) |
+
+Ekranlardaki kişiler, gruplar ve konserler örnek veridir.
+
+## Demo videosu
+
+[Demo videosunu izle (2,5 dk, sessiz)](docs/demo.mp4)
+
+## Kütüphaneler ve API'ler
+
+| Araç | Kullanım |
+|---|---|
+| React Native 0.88, React 19, TypeScript | Uygulama |
+| Firebase Authentication (`@react-native-firebase/auth`) | Kayıt ve giriş |
+| Cloud Firestore (`@react-native-firebase/firestore`) | Veritabanı ve canlı güncelleme |
+| `react-native-image-picker` | Galeriden görsel seçme |
+| `react-native-safe-area-context` | Güvenli ekran alanı |
+| Kotlin yerel modülleri (`SoraSample`, `Location`) | Şarkı kısaltma ve çalma, yaklaşık konum |
+| Jest, ESLint | Test ve kod denetimi |
+
+## Klasör yapısı
+
+```
+src/screens      Ekranlar
+src/components   Ortak bileşenler
+src/context      Ekranlar arası ortak veri
+src/services     Firebase ve yerel modül işlemleri
+src/utils        Tarih, konum ve metin yardımcıları
+android/         Android projesi ve Kotlin modülleri
+__tests__/       Otomatik testler
 ```
 
-## Step 2: Build and run your app
+## Kurulum
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+Gerekenler: Node.js, JDK, Android Studio ve bir Android emülatörü.
 
-### Android
+1. Depoyu indirip klasörüne girin, paketleri kurun:
+   ```sh
+   npm install
+   ```
+2. [Firebase Console](https://console.firebase.google.com)'da bir proje açın. E-posta/şifre ile girişi ve Cloud Firestore'u etkinleştirin.
+3. `com.SoraWave` paket adıyla bir Android uygulaması ekleyin, indirilen `google-services.json` dosyasını `android/app/` içine koyun. Bu dosya güvenlik nedeniyle depoda yoktur.
+4. Kuralları ve dizini yükleyin:
+   ```sh
+   npx firebase-tools deploy --only firestore --project PROJE_KIMLIGI
+   ```
+5. Uygulamayı başlatın:
+   ```sh
+   npm start
+   npm run android
+   ```
 
-```sh
-# Using npm
-npm run android
+Şarkı ekleme ve çalma şu an yalnızca Android'de çalışır.
 
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
+## Kontroller
 
 ```sh
-bundle exec pod install
+npx tsc --noEmit
+npm run lint
+npm test
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+## Yapay zekâ kullanım beyanı
 
-```sh
-# Using npm
-npm run ios
+Bu projede **Claude Code** (Anthropic) kullanılmıştır. Yararlanılan yerler:
 
-# OR using Yarn
-yarn ios
-```
+- Servis, ekran ve Kotlin modülü kodlarının yazılması ve düzenlenmesi
+- Otomatik testlerin yazılması, hata ayıklama ve uygulamanın emülatörde denenmesi
+- Firestore güvenlik kurallarının ve dizinin hazırlanması
+- Örnek (demo) verilerin, bu README'nin ve sunum taslağının hazırlanması
+- Git dallarının ve commit'lerin düzenlenmesi
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Proje fikri, özellik kararları ve son kontroller ekip üyelerine aittir.
