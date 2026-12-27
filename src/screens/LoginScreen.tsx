@@ -20,6 +20,7 @@ interface Props {
 export default function LoginScreen({ onNavigateToRegister }: Props) {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
@@ -38,7 +39,7 @@ export default function LoginScreen({ onNavigateToRegister }: Props) {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={styles.container}>
       <View style={styles.inner}>
         <Text style={styles.logo}>SoraWave</Text>
@@ -55,14 +56,25 @@ export default function LoginScreen({ onNavigateToRegister }: Props) {
             value={identifier}
             onChangeText={setIdentifier}
           />
-          <TextInput
-            style={styles.input}
-            placeholder="Şifre"
-            placeholderTextColor="#666666"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
+          <View style={styles.passwordBox}>
+            <TextInput
+              style={styles.passwordInput}
+              placeholder="Şifre"
+              placeholderTextColor="#666666"
+              autoCapitalize="none"
+              autoCorrect={false}
+              secureTextEntry={!showPassword}
+              value={password}
+              onChangeText={setPassword}
+            />
+            <TouchableOpacity
+              style={styles.togglePasswordBtn}
+              onPress={() => setShowPassword(v => !v)}>
+              <Text style={styles.togglePasswordText}>
+                {showPassword ? 'Gizle' : 'Göster'}
+              </Text>
+            </TouchableOpacity>
+          </View>
           <TouchableOpacity
             style={styles.primaryButton}
             activeOpacity={0.8}
